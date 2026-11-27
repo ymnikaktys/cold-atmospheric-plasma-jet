@@ -4,6 +4,26 @@ High-voltage, nanosecond-pulsed dielectric barrier discharge (DBD) cold plasma t
 
 Designed for cold atmospheric plasma research in argon/nitrogen flows: delivers ultra-fast high-voltage streamer breakdown without thermal arc transition ($T_g \approx 300\text{--}315\text{ K}$, touch-safe plume).
 
+
+> [!WARNING]
+> **Hardware vs. Firmware Pinout Mismatch (Rev 1.2 Prototype Patch)**
+>
+> The Altium schematic in this repository reflects the **correct target pinout**. However, the current `firmware/` is mapped to my physical Rev 1.2 prototype board, which had an inner/outer row swap on the upper WeAct STM32G474 header (pins 25–48) fixed via bodge wires and software remapping.
+>
+> **If you fabricate the PCB from the clean schematic in this repo, DO NOT flash the firmware as-is** — remap the following pins yourself before powering up:
+>
+> | Signal / Function | Schematic (This Repo) | Current Firmware (`Rev 1.2`) | Where to Remap |
+> | :--- | :--- | :--- | :--- |
+> | **Gas Solenoid Gate (`Q5`)** | `PB0` | `PB1` (`PB0` is Analog for `COMP4`) | `bsp_gpio.c`, `bsp_inputs.h/.c`, `bsp_hrtim.c` (`HardFault_Handler`) |
+> | **Encoder Button (`ENC_BTN`)** | `PB10` (`EXTI10`) | `PB11` (`EXTI11`) | `bsp_inputs.h/.c` |
+> | **Encoder Phase B (`ENC_B`)** | `PB11` | `PB10` | `bsp_inputs.h/.c` |
+> | **ZVS Drain 1 (`Q2` Zero-Cross)** | `PA1` (`COMP1_INP`) | `PB0` (`COMP4_INP` -> `HRTIM1 EEV2`) | `bsp_analog.h/.c`, `bsp_hrtim.c` (switch `COMP4` -> `COMP1`, `EEV2` -> `EEV6`) |
+> | **HV Bus Sense (`AMC1311`, Step 4)** | `PA2` (`VOUTP`) / `PA3` (`VOUTN`) | `PA1` (`VOUTP`, reserved) / `PA4` (`VOUTN`) | `bsp_analog.c` (for future Step 4 bring-up) |
+>
+> *Unchanged pins (1:1 match with schematic):* `PB12–PB15` & `PC6` (OLED SPI2/RST), `PA8` (`HRTIM1_CHA1` SiC), `PA10`/`PA11` (`HRTIM1_CHB1/2` ZVS), `PA15` (`KEY_FIRE`), `PA0` (`VBAT_SENSE`), `PB2` (`ENC_A`), `PA7` (`ZVS_DRAIN2` / `COMP2_INP`).
+>
+> **Easter Egg (`SCR_SECRET` in `main.c`):** The firmware contains a small hidden personal screen in the UI. It does not affect HRTIM timings, safety interlocks, or normal operation in any way — feel free to ignore it, keep it, or strip it out.
+
 ---
 
 ## System Architecture
