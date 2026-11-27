@@ -4,7 +4,6 @@ High-voltage, nanosecond-pulsed dielectric barrier discharge (DBD) cold plasma t
 
 Designed for cold atmospheric plasma research in argon/nitrogen flows: delivers ultra-fast high-voltage streamer breakdown without thermal arc transition ($T_g \approx 300\text{--}315\text{ K}$, touch-safe plume).
 
-
 > [!WARNING]
 > **Hardware vs. Firmware Pinout Mismatch (Rev 1.2 Prototype Patch)**
 >
